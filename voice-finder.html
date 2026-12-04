@@ -10,47 +10,69 @@
 <style>
 /* VOICE everyday practice tool, calm and focused
    IDEA a practice-room piano roll: semitone lanes with your voice drawn as a live ribbon
-   PICTURE the live pitch canvas, large, with flip points marked where the line jumps
-   COLOUR night plum ground, rose for your voice, ice blue for upward flips, lilac for drops
+   PICTURE the live pitch canvas, large, with flip points and exercise targets drawn on it
+   COLOUR night plum ground, rose for your voice, ice blue for targets and upward flips, lilac for drops
    TYPE Instrument Serif for the big note and figures, Instrument Sans for everything else
-   LAYOUT laptop: canvas left, note readout right; phone: canvas, readout row, then the map */
+   LAYOUT laptop: canvas left, readout and coach controls right; phone: canvas, readout, controls, then the map */
 :root{color-scheme:dark;--bg:#1b1222;--panel:#251a2e;--lane:#2b2035;--rule:rgba(255,255,255,.14);--ink:#f7eef6;--mute:#c4b3cc;--voice:#ff6f91;--flip:#8fd3ff;--down:#c9a7ff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font:400 clamp(38px,5vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0}
 h2{font-size:20px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
-.sub{color:var(--mute);margin:6px 0 0;max-width:48ch}
+.sub{color:var(--mute);margin:6px 0 0;max-width:50ch}
 .top{padding-bottom:12px}
 .top .wrap{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px}
 button{font:500 15px/1 "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button:hover{border-color:var(--mute)}
-button:focus-visible{outline:2px solid var(--flip);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--flip);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
 .pri{background:var(--voice);border-color:var(--voice);color:#2a0b16}
 .pri:hover{border-color:var(--ink)}
 .pri.on{background:transparent;color:var(--voice)}
+.modes{display:inline-flex;gap:4px;margin-top:14px;padding:4px;border-radius:999px;background:var(--panel)}
+.seg{border:0}
+.seg.on{background:var(--ink);color:var(--bg)}
 .main{padding-top:8px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}
 .fig{position:relative;min-height:380px;background:#21182a;border-radius:14px;overflow:hidden}
 .fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .chip{position:absolute;top:12px;right:12px;max-width:calc(100% - 70px);background:rgba(27,18,34,.88);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.bad{left:12px;right:12px;max-width:none;white-space:normal;border-radius:12px;background:#3a1a2a;border-color:var(--voice);color:#ffd0db;font-size:14px;padding:10px 14px}
 .read{background:var(--panel);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
-.lbl{font-size:14px;color:var(--mute)}
+.lbl,.fl{font-size:14px;color:var(--mute)}
 .note{font:400 clamp(64px,8vw,96px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hz{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;min-height:1.55em}
 .meter{position:relative;height:10px;border-radius:5px;background:var(--lane);margin-top:14px}
 .meter .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--mute);transform:translateX(-1px)}
 #needle{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;background:var(--voice);left:50%;transform:translateX(-8px);opacity:.25;transition:left .08s linear}
 .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.coach{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
+select{font:16px "Instrument Sans",system-ui,sans-serif;min-height:44px;width:100%;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--lane);color:var(--ink)}
+.tip{margin:0;font-size:14px;color:var(--mute)}
+.steps{display:grid;gap:6px}
+.st{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:44px;padding:0;font-size:20px}
+.stp b{font:400 26px/1 "Instrument Serif",Georgia,serif;font-weight:400;min-width:2.4em;text-align:center;white-space:nowrap}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--voice)}
 .msg{font-size:14px;color:var(--mute);margin:auto 0 0;padding-top:12px}
 .msg.err{color:#ffb8c8}
+.cres{margin-top:16px}
+.cres p{margin:0 0 10px;color:var(--mute)}
+.rounds{display:flex;flex-wrap:wrap;gap:8px}
+.rd{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rd b{color:var(--ink);font-weight:500}
+.rd.ok{background:rgba(143,211,255,.14);border-color:var(--flip)}
+.rd.fl{border-color:var(--down)}
 .map .wrap{display:grid;gap:14px}
 .mapHead p{margin:0;color:var(--mute);max-width:70ch}
-.strip{min-height:160px;background:transparent;border-radius:0}
+.fig.strip{min-height:160px;background:transparent;border-radius:0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute)}
 .legend i{font-style:normal;margin-right:6px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
@@ -61,21 +83,25 @@ button:focus-visible{outline:2px solid var(--flip);outline-offset:2px}
 ol{margin:0;padding-left:1.25em}
 li{margin-bottom:8px;max-width:62ch}
 .note2{color:var(--mute);font-size:14px;max-width:62ch}
-.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 44px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 44px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
 .row b{font-weight:500;display:block;white-space:nowrap}
 .row small{color:var(--mute);font-size:13px;display:block}
 .bar{position:relative;height:8px;background:var(--lane);border-radius:4px}
 .bar i{position:absolute;top:0;bottom:0;background:var(--voice);border-radius:4px}
+.bar i.c{background:var(--flip)}
 .del{min-height:44px;width:44px;padding:0;font-size:20px;color:var(--mute)}
 .ex{font-size:13px;color:var(--mute);margin:8px 0 0}
-@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.read{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:16px}.read .lbl{display:none}.note{font-size:60px}.meter,.scale,.msg{flex:1 1 100%}.two .wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
-.fig.strip{min-height:160px}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.read{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:16px}.read .lbl{display:none}.note{font-size:60px}.meter,.scale,.msg,.coach{flex:1 1 100%}.two .wrap{grid-template-columns:minmax(0,1fr);gap:28px}.row{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 44px}}
 @media(prefers-reduced-motion:reduce){#needle{transition:none}}
 </style>
 </head>
 <body>
 <header class="band top"><div class="wrap">
-  <div><h1>Voice Finder</h1><p class="sub">Sing and watch your pitch as a line. Slow sirens show exactly where your voice flips.</p></div>
+  <div>
+    <h1>Voice Finder</h1>
+    <p class="sub">Sing and watch your pitch as a line, or let the coach walk you through exercises up and down your range.</p>
+    <div class="modes" role="group" aria-label="Mode"><button id="mFree" class="seg on" aria-pressed="true">Free sing</button><button id="mCoach" class="seg" aria-pressed="false">Exercise coach</button></div>
+  </div>
   <div class="ctrl">
     <button id="go" class="pri">Start listening</button>
     <button id="pick">Analyze a recording</button>
@@ -85,16 +111,30 @@ li{margin-bottom:8px;max-width:62ch}
   </div>
 </div></header>
 
-<main class="band main"><div class="wrap stage">
-  <div class="fig" id="fig"><canvas id="cv" aria-label="Pitch line on a piano-roll grid"></canvas><span class="chip" id="chip">Example siren · press Start to see your voice</span></div>
-  <aside class="read" aria-live="polite">
-    <span class="lbl">You're singing</span>
-    <div class="note" id="note">–</div>
-    <div class="hz" id="hz">Press Start and sing</div>
-    <div class="meter" aria-hidden="true"><span class="mid"></span><span id="needle"></span></div>
-    <div class="scale" aria-hidden="true"><span>flat</span><span>in tune</span><span>sharp</span></div>
-    <p class="msg" id="msg">Works best in a quiet room, 20–50 cm from the mic.</p>
-  </aside>
+<main class="band main"><div class="wrap">
+  <div class="stage">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="Pitch line on a piano-roll grid"></canvas><span class="chip" id="chip">Example siren · press Start to see your voice</span></div>
+    <aside class="read">
+      <span class="lbl">You're singing</span>
+      <div class="note" id="note">–</div>
+      <div class="hz" id="hz">Press Start and sing</div>
+      <div class="meter" aria-hidden="true"><span class="mid"></span><span id="needle"></span></div>
+      <div class="scale" aria-hidden="true"><span>flat</span><span>in tune</span><span>sharp</span></div>
+      <div class="coach" id="coachUI" hidden>
+        <label class="fl" for="pat">Exercise</label>
+        <select id="pat"></select>
+        <p class="tip" id="tip"></p>
+        <div class="steps">
+          <div class="st"><span class="fl">Start note</span><div class="stp"><button id="sDn" aria-label="Lower the start note">−</button><b id="sV">C3</b><button id="sUp" aria-label="Raise the start note">+</button></div></div>
+          <div class="st"><span class="fl">Top note</span><div class="stp"><button id="tDn" aria-label="Lower the top note">−</button><b id="tV">G4</b><button id="tUp" aria-label="Raise the top note">+</button></div></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="slow"> Slower tempo</label>
+        <label class="chk"><input type="checkbox" id="along"> Sing along (headphones)</label>
+      </div>
+      <p class="msg" id="msg" aria-live="polite">Works best in a quiet room, 20–50 cm from the mic.</p>
+    </aside>
+  </div>
+  <div class="cres" id="cres" hidden><p id="cSum"></p><div class="rounds" id="rounds"></div></div>
 </div></main>
 
 <section class="band map"><div class="wrap">
@@ -118,6 +158,7 @@ li{margin-bottom:8px;max-width:62ch}
       <li>Watch the line. A smooth curve means you carried through; a sudden step is a flip, marked blue going up and lilac coming down.</li>
       <li>Press Save session to keep your range and flip zone, and compare over the weeks as the steps shrink.</li>
     </ol>
+    <p class="note2">In Exercise coach, pick an exercise and set your start and top notes. It plays each pattern, then you sing it back, moving up a half step each round to your top note and back down. A round is clean when you hit at least 8 in 10 notes without a flip. Stop any time your throat feels tight.</p>
     <p class="note2">No microphone available? Record a siren with your phone's voice recorder and use Analyze a recording. This tool measures pitch only; it can't tell whether you're straining, so let your throat be the judge.</p>
   </div>
   <div>
@@ -197,6 +238,41 @@ function exampleMidi(t){
   if(t<6.1)return e(74,66.2,(t-4.6)/1.5);
   return e(61.6,49,(t-6.1)/1.6);
 }
+const PATS=[
+  {name:'5-note scale',sound:'a lip trill',tip:'Keep the lips loose and the air steady, and let the trill carry you up.',seg:[0,2,4,5,7,5,4,2,0].map(n=>[n,n,0.42])},
+  {name:'Arpeggio 1-3-5-8',sound:'“goo”',tip:'Keep the “oo” narrow and light at the top. No extra push.',seg:[0,4,7,12,7,4,0].map(n=>[n,n,0.5])},
+  {name:'Octave siren',sound:'“ng”',tip:'Slide smoothly, getting lighter and a little quieter through the middle.',seg:[[0,12,1.6],[12,12,0.5],[12,0,1.6]]},
+  {name:'Bratty 1-3-5',sound:'“nay”',tip:'Bright and a bit whiny, never shouty. Stop if it squeezes.',seg:[0,4,7,4,0].map(n=>[n,n,0.45])}
+];
+function patMax(p){let m=0;for(const s of p.seg)m=Math.max(m,s[0],s[1]);return m}
+function planRoots(start,top,maxI){const up=[];for(let r=start;r+maxI<=top;r++)up.push(r);return up.concat(up.slice(0,-1).reverse())}
+function buildRound(p,root,t0,slow,along){
+  const k=slow?1.35:1;let t=t0;const play=[];
+  for(const [a,b,d] of p.seg){play.push({a,b,ts:t,te:t+d*k});t+=d*k}
+  const P=t-t0,s0=along?t0:t0+P+0.6;
+  return {root,t0,P,s0,end:s0+P+0.35,play,listen:along?[]:play,sing:play.map(s=>({a:s.a,b:s.b,ts:s.ts-t0+s0,te:s.te-t0+s0,hit:null})),flips:[],done:false,tr:null};
+}
+function scoreRound(r){
+  const pts=r.tr?r.tr.pts:[];let hits=0,top=0;
+  for(const s of r.sing){
+    top=Math.max(top,s.a,s.b);
+    const w0=s.ts-0.15,w1=s.te+0.3;
+    if(s.a===s.b){
+      const tg=r.root+s.a;let good=0;
+      for(let i=0;i<pts.length-1;i++){const p=pts[i];if(p.m==null||p.t<w0||p.t>w1)continue;if(Math.abs(p.m-tg)<=0.5)good+=Math.min(0.05,pts[i+1].t-p.t)}
+      s.hit=good>=Math.min(0.15,(s.te-s.ts)*0.4);
+    }else{
+      const lo=r.root+Math.min(s.a,s.b),hi=r.root+Math.max(s.a,s.b),bins=new Set();
+      for(const p of pts){if(p.m==null||p.t<w0||p.t>w1)continue;const k=Math.round(p.m);if(k>=lo&&k<=hi)bins.add(k)}
+      s.hit=bins.size>=Math.ceil((hi-lo+1)*0.8);
+    }
+    if(s.hit)hits++;
+  }
+  const iv=[];for(let i=1;i<r.sing.length;i++){const a=r.sing[i-1],b=r.sing[i];if(a.a===a.b&&b.a===b.b&&b.a!==a.a)iv.push(b.a-a.a)}
+  r.flips=(r.tr?r.tr.breaks:[]).filter(b=>b.t>=r.s0-0.1&&!iv.some(v=>Math.abs((b.to-b.from)-v)<=1.5));
+  const n=r.sing.length;
+  return {root:r.root,top:r.root+top,hits,n,flips:r.flips.length,clean:hits>=Math.ceil(n*0.8)&&r.flips.length===0};
+}
 // CORE-END
 
 const $=id=>document.getElementById(id);
@@ -204,48 +280,92 @@ const cv=$('cv'),ctx=cv.getContext('2d'),sv=$('sv'),go=$('go');
 const C={lane:'#2b2035',lane2:'#21182a',key:'#3a2d45',c:'rgba(255,255,255,.22)',grid:'rgba(255,255,255,.06)',mute:'#c4b3cc',ink:'#f7eef6',voice:'#ff6f91',flip:'#8fd3ff',down:'#c9a7ff'};
 const KEY='voiceFinder.sessions';
 const NOMIC='The microphone is blocked here. Inside Claude the page cannot use it: download the file and open it in Chrome, Edge or Firefox. Analyze a recording still works here.';
-let tr=makeTracker(),mode='example',view={t0:0,t1:8,lo:44,hi:78},ac=null,an=null,stream=null,buf=null,fac=1,sr2=16000,tBase=0,noise=0.002,raf=0,lastMap=0,job=0,starting=false,woke=false;
+let tr=makeTracker(),mode='example',tab='free',fileName='',view={t0:0,t1:8,lo:44,hi:78},ac=null,an=null,stream=null,buf=null,fac=1,sr2=16000,tBase=0,noise=0.002,raf=0,lastMap=0,job=0,starting=false,woke=false;
+const co={pi:0,start:48,top:67,slow:false,along:false,running:false,r:null,roots:[],i:0,maxI:0,results:[],best:null,view:null,init:false};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(t,bad)=>{const m=$('msg');m.textContent=t;m.classList.toggle('err',!!bad)};
+const hzOf=m=>440*2**((m-69)/12);
 function fit2(a,b){let lo=a-3,hi=b+3;if(hi-lo<20){const c=(lo+hi)/2;lo=c-10;hi=c+10}return {lo:Math.max(24,lo),hi:Math.min(100,hi)}}
 function fitPts(pts){const ms=pts.filter(p=>p.m!=null).map(p=>p.m);if(!ms.length)return {lo:44,hi:78};let a=Infinity,b=-Infinity;for(const v of ms){if(v<a)a=v;if(v>b)b=v}return fit2(a,b)}
 function niceStep(v){for(const s of [0.5,1,2,5,10,15,30,60,120])if(s>=v)return s;return 300}
 function fmtDur(s){return s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+Math.round(s%60)+' s'}
 
-function draw(){
-  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+function grid(v){
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return null;
   const d=window.devicePixelRatio||1;
   if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
-  const L=46,R=10,T=10,B=26,ph=H-T-B,pw=W-L-R,{t0,t1,lo,hi}=view,rh=ph/(hi-lo);
-  const y=m=>T+(hi-m)/(hi-lo)*ph,x=t=>L+(t-t0)/(t1-t0)*pw;
+  const L=46,R=10,T=10,B=26,ph=H-T-B,pw=W-L-R,rh=ph/(v.hi-v.lo);
+  const g={W,H,L,T,B,pw,ph,rh,v,y:m=>T+(v.hi-m)/(v.hi-v.lo)*ph,x:t=>L+(t-v.t0)/(v.t1-v.t0)*pw};
   ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();
-  for(let n=Math.floor(lo)-1;n<=Math.ceil(hi)+1;n++){
-    const k=((n%12)+12)%12;ctx.fillStyle=BLACK.includes(k)?C.lane2:C.lane;ctx.fillRect(L,y(n+0.5),pw,rh+0.5);
-    if(k===0){ctx.fillStyle=C.c;ctx.fillRect(L,y(n-0.5)-1,pw,1)}
+  for(let n=Math.floor(v.lo)-1;n<=Math.ceil(v.hi)+1;n++){
+    const k=((n%12)+12)%12;ctx.fillStyle=BLACK.includes(k)?C.lane2:C.lane;ctx.fillRect(L,g.y(n+0.5),pw,rh+0.5);
+    if(k===0){ctx.fillStyle=C.c;ctx.fillRect(L,g.y(n-0.5)-1,pw,1)}
   }
-  const step=niceStep((t1-t0)/8),live=mode==='live'||mode==='paused',ticks=[];
-  if(live){for(let k=0;k<=8;k++)ticks.push([t1-k,k===0?'now':'−'+k+' s'])}
-  else{for(let s=Math.ceil(t0/step)*step;s<=t1+1e-6;s+=step)ticks.push([s,(Math.round(s*10)/10)+' s'])}
-  ctx.fillStyle=C.grid;for(const [s] of ticks)ctx.fillRect(Math.round(x(s))-1,T,1,ph);
-  for(const b of tr.breaks){
-    if(b.t<t0-0.2||b.t>t1)continue;
-    const bx=x(b.t),col=b.to>b.from?C.flip:C.down,fy=y(b.from);
-    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(bx,fy);ctx.lineTo(bx,y(b.to));ctx.stroke();ctx.setLineDash([]);
-    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(bx,fy-7);ctx.lineTo(bx+7,fy);ctx.lineTo(bx,fy+7);ctx.lineTo(bx-7,fy);ctx.closePath();ctx.fill();
-  }
-  ctx.strokeStyle=C.voice;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
-  let on=false;
-  for(const p of tr.pts){if(p.t<t0-0.1)continue;if(p.m==null){on=false;continue}const px=x(p.t),py=y(p.m);if(on)ctx.lineTo(px,py);else{ctx.moveTo(px,py);on=true}}
-  ctx.stroke();
-  if(mode==='live'){const p=tr.pts[tr.pts.length-1];if(p&&p.m!=null){ctx.fillStyle=C.voice;ctx.beginPath();ctx.arc(x(p.t),y(p.m),6,0,7);ctx.fill()}}
+  return g;
+}
+function noteLabels(g){
   ctx.restore();
   ctx.font='12px "Instrument Sans", system-ui, sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
-  for(let n=Math.ceil(lo);n<=Math.floor(hi);n++){const k=((n%12)+12)%12;if(k===0||(rh>=14&&!BLACK.includes(k))){ctx.fillStyle=k===0?C.ink:C.mute;ctx.fillText(nn(n),L-8,y(n))}}
+  for(let n=Math.ceil(g.v.lo);n<=Math.floor(g.v.hi);n++){const k=((n%12)+12)%12;if(k===0||(g.rh>=14&&!BLACK.includes(k))){ctx.fillStyle=k===0?C.ink:C.mute;ctx.fillText(nn(n),g.L-8,g.y(n))}}
+}
+function pathOf(pts,g,t0){
+  ctx.strokeStyle=C.voice;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+  let on=false;
+  for(const p of pts){if(p.t<t0-0.1)continue;if(p.m==null){on=false;continue}const px=g.x(p.t),py=g.y(p.m);if(on)ctx.lineTo(px,py);else{ctx.moveTo(px,py);on=true}}
+  ctx.stroke();
+}
+function flipMarks(br,g){
+  for(const b of br){
+    if(b.t<g.v.t0-0.2||b.t>g.v.t1)continue;
+    const bx=g.x(b.t),col=b.to>b.from?C.flip:C.down,fy=g.y(b.from);
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(bx,fy);ctx.lineTo(bx,g.y(b.to));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(bx,fy-7);ctx.lineTo(bx+7,fy);ctx.lineTo(bx,fy+7);ctx.lineTo(bx-7,fy);ctx.closePath();ctx.fill();
+  }
+}
+
+function draw(){
+  if(tab==='coach')return drawCoach(co.running&&ac?ac.currentTime:null);
+  const g=grid(view);if(!g)return;
+  const {t0,t1}=view,step=niceStep((t1-t0)/8),live=mode==='live'||mode==='paused',ticks=[];
+  if(live){for(let k=0;k<=8;k++)ticks.push([t1-k,k===0?'now':'−'+k+' s'])}
+  else{for(let s=Math.ceil(t0/step)*step;s<=t1+1e-6;s+=step)ticks.push([s,(Math.round(s*10)/10)+' s'])}
+  ctx.fillStyle=C.grid;for(const [s] of ticks)ctx.fillRect(Math.round(g.x(s))-1,g.T,1,g.ph);
+  flipMarks(tr.breaks,g);
+  pathOf(tr.pts,g,t0);
+  if(mode==='live'){const p=tr.pts[tr.pts.length-1];if(p&&p.m!=null){ctx.fillStyle=C.voice;ctx.beginPath();ctx.arc(g.x(p.t),g.y(p.m),6,0,7);ctx.fill()}}
+  noteLabels(g);
   ctx.textAlign='center';ctx.fillStyle=C.mute;
-  const every=pw/ticks.length<44?2:1;
-  ticks.forEach(([s,l],i)=>{if(i%every)return;const tx=Math.min(W-18,Math.max(L+14,x(s)));ctx.fillText(l,tx,H-12)});
+  const every=g.pw/ticks.length<44?2:1;
+  ticks.forEach(([s,l],i)=>{if(i%every)return;ctx.fillText(l,Math.min(g.W-18,Math.max(g.L+14,g.x(s))),g.H-12)});
+}
+
+function previewRound(){const p=PATS[co.pi];return buildRound(p,co.start,0,co.slow,co.along)}
+function viewFor(r){const top=r.root+Math.max(...r.play.map(s=>Math.max(s.a,s.b))),f=fit2(r.root,top);return {t0:r.t0-0.25,t1:r.end+0.15,lo:f.lo,hi:f.hi}}
+function drawCoach(now){
+  const r=co.r||previewRound(),v=co.r&&co.view?co.view:viewFor(r);
+  const g=grid(v);if(!g)return;
+  const bh=Math.max(6,g.rh*0.72);
+  const held=(s,fill,stroke,dash)=>{
+    const x0=g.x(s.ts)+1,w=Math.max(4,g.x(s.te)-g.x(s.ts)-2),yy=g.y(r.root+s.a)-bh/2;
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,yy,w,bh,Math.min(5,bh/2));else ctx.rect(x0,yy,w,bh);
+    if(fill){ctx.fillStyle=fill;ctx.fill()}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.setLineDash(dash?[4,3]:[]);ctx.stroke();ctx.setLineDash([])}
+  };
+  const glide=(s,col)=>{ctx.strokeStyle=col;ctx.lineWidth=bh;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(g.x(s.ts)+bh/2,g.y(r.root+s.a));ctx.lineTo(g.x(s.te)-bh/2,g.y(r.root+s.b));ctx.stroke()};
+  for(const s of r.listen){if(s.a===s.b)held(s,'rgba(255,255,255,.14)');else glide(s,'rgba(255,255,255,.14)')}
+  for(const s of r.sing){
+    if(s.a===s.b){if(s.hit===true)held(s,'rgba(143,211,255,.55)');else if(s.hit===false)held(s,null,C.mute,true);else held(s,'rgba(143,211,255,.10)',C.flip)}
+    else glide(s,s.hit===true?'rgba(143,211,255,.55)':s.hit===false?'rgba(196,179,204,.22)':'rgba(143,211,255,.22)');
+  }
+  if(r.tr)pathOf(r.tr.pts,g,v.t0);
+  if(r.done)flipMarks(r.flips,g);
+  if(now!=null&&now>=v.t0&&now<=v.t1){ctx.fillStyle='rgba(247,238,246,.55)';ctx.fillRect(g.x(now)-0.75,g.T,1.5,g.ph)}
+  noteLabels(g);
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='500 13px "Instrument Sans", system-ui, sans-serif';ctx.fillStyle=C.ink;
+  if(r.listen.length)ctx.fillText('Listen',g.x(r.t0)+4,g.H-12);
+  ctx.fillStyle=C.flip;ctx.fillText(co.along?'Sing along':'Your turn',g.x(r.s0)+4,g.H-12);
 }
 
 function drawStrip(){
@@ -259,11 +379,11 @@ function drawStrip(){
     if(k===0)s+=`<text x="${Math.min(W-14,Math.max(14,cx(m))).toFixed(1)}" y="${H-6}" text-anchor="middle" fill="${C.mute}" font-size="12">${nn(m)}</text>`;
   }
   if(tr.low!=null){const a=cx(tr.low)-cw/2,b=cx(tr.high)+cw/2;s+=`<rect x="${a.toFixed(1)}" y="${ky-26}" width="${Math.max(4,b-a).toFixed(1)}" height="14" rx="7" fill="${C.voice}"/>`}
-  const g={};for(const b of tr.breaks){const k=(b.to>b.from?'u':'d')+Math.round(b.from);g[k]=(g[k]||0)+1}
-  for(const k in g){
+  const gr={};for(const b of tr.breaks){const k=(b.to>b.from?'u':'d')+Math.round(b.from);gr[k]=(gr[k]||0)+1}
+  for(const k in gr){
     const up=k[0]==='u',m=+k.slice(1),x=cx(m),cy=up?28:56,c=up?C.flip:C.down;
     s+=up?`<path d="M${x-6} ${cy+5}L${x} ${cy-6}L${x+6} ${cy+5}Z" fill="${c}"/>`:`<path d="M${x-6} ${cy-5}L${x} ${cy+6}L${x+6} ${cy-5}Z" fill="${c}"/>`;
-    if(g[k]>1)s+=`<text x="${x}" y="${up?cy-11:cy+19}" text-anchor="middle" fill="${c}" font-size="12">${g[k]}</text>`;
+    if(gr[k]>1)s+=`<text x="${x}" y="${up?cy-11:cy+19}" text-anchor="middle" fill="${c}" font-size="12">${gr[k]}</text>`;
   }
   sv.innerHTML=s;
 }
@@ -277,7 +397,7 @@ function facts(){
   $('fZone').textContent=z.up?zt(z.up):'–';
   $('fZoneS').textContent=z.up?`${z.up.n} flip${z.up.n>1?'s':''} going up`+(z.dn?` · drops around ${zt(z.dn)}`:''):'where it flips going up';
   let t;
-  if(mode==='example')t='This is example data from one siren. Your own range and flips replace it as you sing.';
+  if(mode==='example')t='This is example data from one siren. Your own range and flips replace it as you sing in Free sing.';
   else if(!has)t='Nothing measured yet. Sing a few slow sirens and your range fills in here.';
   else if(!z.up&&!z.dn)t='No flips detected so far. Either you carried smoothly through, or you haven\'t reached your break yet: siren slowly through the middle of your range.';
   else t=(z.up?`Going up, your voice flipped ${z.up.n} time${z.up.n>1?'s':''}, most often from ${nn(z.up.mode)}. `:'')+(z.dn?`Coming down, it dropped back ${z.dn.n} time${z.dn.n>1?'s':''}, most often from ${nn(z.dn.mode)}. `:'')+'That zone is your passaggio: practise there lightly and slowly.';
@@ -289,23 +409,35 @@ function readout(m,heard){
   if(m==null){n.textContent='–';h.textContent=heard?'Sound, but no clear pitch':'Listening…';nd.style.opacity=.25;nd.style.left='50%';return}
   const c=Math.round((m-Math.round(m))*100);
   n.textContent=nn(m);
-  h.textContent=`${(440*2**((m-69)/12)).toFixed(1)} Hz · ${c===0?'in tune':Math.abs(c)+' cents '+(c>0?'sharp':'flat')}`;
+  h.textContent=`${hzOf(m).toFixed(1)} Hz · ${c===0?'in tune':Math.abs(c)+' cents '+(c>0?'sharp':'flat')}`;
   nd.style.opacity=1;nd.style.left=(50+c)+'%';
 }
+function idleReadout(){readout(null,false);$('hz').textContent='Press Start and sing'}
 
 function render(){draw();drawStrip();facts()}
+function status(t,bad){msg(t,bad);const c=$('chip');c.textContent=t;c.hidden=false;c.classList.toggle('bad',!!bad)}
+function clearStatus(){const c=$('chip');c.hidden=true;c.classList.remove('bad')}
+function restoreChip(){
+  const c=$('chip');c.classList.remove('bad');
+  if(tab==='coach'){c.textContent='Preview · press Start exercise';c.hidden=!!co.r}
+  else if(mode==='example'){c.textContent='Example siren · press Start to see your voice';c.hidden=false}
+  else if(mode==='file'){c.textContent=fileName;c.hidden=false}
+  else c.hidden=true;
+}
+function setGo(){
+  const on=!!raf||starting;
+  go.textContent=starting?'Starting…':on?'Stop':tab==='coach'?'Start exercise':'Start listening';
+  go.classList.toggle('on',on);
+  $('pat').disabled=co.running;
+}
 
 function loadExample(){
   tr=makeTracker();
   for(let i=0;i<=800;i++){const t=i/100,m=exampleMidi(t);tr.push(t,m==null?null:m+0.06*Math.sin(t*31))}
-  mode='example';view={t0:0,t1:8,...fitPts(tr.pts)};
-  $('chip').textContent='Example siren · press Start to see your voice';$('chip').hidden=false;$('chip').classList.remove('bad');
-  readout(null,false);$('hz').textContent='Press Start and sing';render();
+  mode='example';view={t0:0,t1:8,...fitPts(tr.pts)};restoreChip();idleReadout();render();
 }
 
-function status(t,bad){msg(t,bad);const c=$('chip');c.textContent=t;c.hidden=false;c.classList.toggle('bad',!!bad)}
-function clearStatus(){const c=$('chip');c.hidden=true;c.classList.remove('bad')}
-function start(){
+function openMic(onReady){
   if(starting)return;
   job++;
   const md=navigator.mediaDevices,framed=window.self!==window.top;
@@ -313,24 +445,21 @@ function start(){
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC)return status('This browser has no Web Audio support, so it cannot listen.',true);
   try{ac=new AC();const p=ac.resume&&ac.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){ac=null;return status('Audio could not start: '+e.message,true)}
-  starting=true;go.textContent='Starting…';
+  starting=true;setGo();
   status('Asking for the microphone… allow it in the browser prompt.');
   const slow=setTimeout(()=>{if(starting)status('Still waiting for microphone permission. Look for a prompt near the address bar, or allow the microphone in the browser\'s site settings.',true)},6000);
   md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(s=>{
     clearTimeout(slow);starting=false;
-    if(!ac){s.getTracks().forEach(k=>k.stop());go.textContent='Start listening';return}
+    if(!ac){s.getTracks().forEach(k=>k.stop());setGo();return}
     stream=s;
     try{const src=ac.createMediaStreamSource(s);an=ac.createAnalyser();an.fftSize=2048;src.connect(an)}
-    catch(e){stop();return status('Audio could not start: '+e.message,true)}
+    catch(e){closeMic();setGo();return status('Audio could not start: '+e.message,true)}
     if(ac.state==='suspended')ac.resume().catch(()=>{});
-    buf=new Float32Array(an.fftSize);fac=Math.max(1,Math.round(ac.sampleRate/16000));sr2=ac.sampleRate/fac;
-    tr=makeTracker();mode='live';tBase=ac.currentTime;noise=0.002;lastMap=0;woke=false;
-    clearStatus();go.textContent='Stop';go.classList.add('on');
-    msg('Listening. Try a slow siren on “oo” from low to high and back.');
-    render();raf=requestAnimationFrame(loop);
+    buf=new Float32Array(an.fftSize);fac=Math.max(1,Math.round(ac.sampleRate/16000));sr2=ac.sampleRate/fac;noise=0.002;woke=false;
+    clearStatus();onReady();raf=requestAnimationFrame(loop);setGo();
   },e=>{
     clearTimeout(slow);starting=false;
-    if(ac&&ac.close)ac.close();ac=null;go.textContent='Start listening';
+    if(ac&&ac.close)ac.close();ac=null;setGo();
     const n=(e&&e.name)||'Error',local=!/^https?:$/.test(location.protocol),phone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     status(n==='NotAllowedError'||n==='SecurityError'?(framed?NOMIC:local&&phone?'Phone browsers won\'t give a downloaded file the microphone. Live mode works on a computer, or when this page is opened from a web address. Analyze a recording works here.':'Microphone permission was refused. Allow the microphone for this page in the browser\'s site settings, then press Start again.')
       :n==='NotFoundError'?'No microphone was found. Plug one in or check your sound settings.'
@@ -338,27 +467,39 @@ function start(){
       :'The microphone could not be opened ('+n+').',true);
   });
 }
-function stop(){
-  starting=false;
+function closeMic(){
   cancelAnimationFrame(raf);raf=0;
   if(stream)stream.getTracks().forEach(k=>k.stop());stream=null;
   if(ac&&ac.close)ac.close();ac=null;
-  if(mode==='live'){mode='paused';msg('Stopped. Save the session, or press Start to keep going.')}
-  go.textContent='Start listening';go.classList.remove('on');render();
+}
+function stopAll(){
+  starting=false;closeMic();
+  if(tab==='coach'){if(co.running){co.running=false;msg('Stopped. '+(co.results.length?coachSummary():'Press Start exercise to begin again.'))}drawCoach(null)}
+  else{if(mode==='live'){mode='paused';msg('Stopped. Save the session, or press Start to keep going.')}render()}
+  setGo();
+}
+function startFree(){
+  openMic(()=>{tr=makeTracker();mode='live';tBase=ac.currentTime;lastMap=0;msg('Listening. Try a slow siren on “oo” from low to high and back.');render()});
+}
+function sense(){
+  an.getFloatTimeDomainData(buf);
+  const x=decim(buf,fac);let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];
+  const rms=Math.sqrt(s/x.length);noise=rms<noise?rms:Math.min(1,noise*1.0005);
+  const heard=rms>Math.max(0.003,noise*4);
+  let m=null;
+  if(heard){const r=yin(x,sr2,62,1400,0.15);if(r)m=69+12*Math.log2(r.f/440)}
+  return {m,heard};
 }
 function loop(){
   raf=requestAnimationFrame(loop);
   if(ac.state!=='running'){if(!woke){woke=true;status('The browser paused audio. Click or tap anywhere on the page to wake it.',true)}return}
   if(woke){woke=false;clearStatus()}
-  an.getFloatTimeDomainData(buf);
-  const x=decim(buf,fac);let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];
-  const rms=Math.sqrt(s/x.length);noise=rms<noise?rms:Math.min(1,noise*1.0005);
-  const gate=Math.max(0.003,noise*4),t=ac.currentTime-tBase;
-  let m=null;
-  if(rms>gate){const r=yin(x,sr2,62,1400,0.15);if(r)m=69+12*Math.log2(r.f/440)}
+  const {m,heard}=sense(),now=ac.currentTime;
+  if(tab==='coach'){readout(m,heard);if(co.running)coachFrame(now,m);return}
+  const t=now-tBase;
   tr.push(t,m);
   while(tr.pts.length&&tr.pts[0].t<t-12)tr.pts.shift();
-  const last=tr.pts[tr.pts.length-1];readout(last&&last.m!=null?last.m:null,rms>gate);
+  const last=tr.pts[tr.pts.length-1];readout(last&&last.m!=null?last.m:null,heard);
   view.t1=Math.max(8,t);view.t0=view.t1-8;
   let a=Infinity,b=-Infinity;for(const p of tr.pts)if(p.m!=null&&p.t>=view.t0){if(p.m<a)a=p.m;if(p.m>b)b=p.m}
   if(a<=b){const f=fit2(a,b);view.lo+=(f.lo-view.lo)*0.08;view.hi+=(f.hi-view.hi)*0.08}
@@ -366,9 +507,78 @@ function loop(){
   if(t-lastMap>0.3){lastMap=t;drawStrip();facts()}
 }
 
+function tone(t,te,f1,f2){
+  const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='sawtooth';lp.type='lowpass';lp.frequency.value=1800;lp.Q.value=0.5;
+  o.frequency.setValueAtTime(f1,t);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,te);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.16,t+0.015);g.gain.setTargetAtTime(0.1,t+0.03,0.12);g.gain.setTargetAtTime(0.0001,te-0.05,0.02);
+  o.connect(lp);lp.connect(g);g.connect(ac.destination);o.start(t);o.stop(te+0.15);
+}
+function coachDefaults(){
+  const s=loadSessions().filter(x=>x.kind!=='coach');let lo=null,hi=null;
+  if(s.length){lo=s[s.length-1].low;hi=s[s.length-1].high}else if(mode!=='example'&&tr.low!=null){lo=tr.low;hi=tr.high}
+  if(lo!=null&&hi-lo>=15){co.start=Math.round(lo)+3;co.top=Math.round(hi)-3}
+}
+function showCoachVals(){$('sV').textContent=nn(co.start);$('tV').textContent=nn(co.top);const p=PATS[co.pi];$('tip').textContent=`Sing on ${p.sound}. ${p.tip}`}
+function coachSummary(){
+  const n=co.results.reduce((a,r)=>a+r.n,0),h=co.results.reduce((a,r)=>a+r.hits,0),k=co.results.length;
+  return (co.best!=null?`Clean up to ${nn(co.best)}`:'No clean rounds yet')+` · ${k} round${k===1?'':'s'} · ${n?Math.round(h/n*100):0}% of notes hit`;
+}
+function renderRounds(){
+  const box=$('cres');box.hidden=tab!=='coach'||!co.results.length;if(box.hidden)return;
+  $('cSum').textContent=coachSummary();
+  $('rounds').innerHTML=co.results.map(r=>`<span class="rd${r.clean?' ok':''}${r.flips?' fl':''}"><b>${nn(r.root)}</b>${r.hits}/${r.n}${r.flips?' · flip':''}</span>`).join('');
+}
+function startCoach(){
+  const p=PATS[co.pi],maxI=patMax(p),roots=planRoots(co.start,co.top,maxI);
+  if(!roots.length)return status(`For this exercise the top note must be at least ${maxI} semitones above the start note (${nn(co.start+maxI)} or higher).`,true);
+  openMic(()=>{co.maxI=maxI;co.roots=roots;co.i=0;co.results=[];co.best=null;co.running=true;renderRounds();nextRound(ac.currentTime+0.4)});
+}
+function nextRound(t0){
+  const root=co.roots[co.i],r=buildRound(PATS[co.pi],root,t0,co.slow,co.along);
+  r.tr=makeTracker();r.ph='';
+  for(const s of r.play)tone(s.ts,s.te-0.02,hzOf(root+s.a),hzOf(root+s.b));
+  co.r=r;co.view=viewFor(r);
+}
+function coachFrame(now,m){
+  const r=co.r;
+  if(now>=r.s0-0.05&&now<=r.end)r.tr.push(now,m);
+  if(!r.done){
+    const ph=now<r.s0?'listen':'sing';
+    if(ph!==r.ph){r.ph=ph;msg(`Round ${co.i+1} of ${co.roots.length} · ${nn(r.root)} · `+(ph==='listen'?'listen…':co.along?'sing along':'your turn'))}
+    if(now>r.end){
+      const res=scoreRound(r);r.done=true;r.next=now+1;co.results.push(res);
+      if(res.clean&&(co.best==null||res.top>co.best))co.best=res.top;
+      renderRounds();msg(`Round ${co.i+1}: ${res.hits} of ${res.n} notes${res.flips?' · flip':''}${res.clean?' · clean':''}`);
+    }
+  }else if(now>=r.next){
+    co.i++;
+    if(co.i>=co.roots.length){co.running=false;closeMic();setGo();msg('Done. '+coachSummary()+'. Press Save session to keep it.');drawCoach(null);return}
+    nextRound(now+0.2);
+  }
+  drawCoach(now);
+}
+
+function setTab(t){
+  if(raf||starting)stopAll();
+  tab=t;
+  for(const [id,on] of [['mFree',t==='free'],['mCoach',t==='coach']]){$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))}
+  $('coachUI').hidden=t!=='coach';$('pick').hidden=t==='coach';
+  idleReadout();
+  if(t==='coach'){
+    if(!co.init){co.init=true;coachDefaults()}
+    co.r=null;showCoachVals();restoreChip();renderRounds();
+    msg(co.results.length?coachSummary():'Pick an exercise and your notes, then press Start exercise.');
+    drawCoach(null);
+  }else{
+    $('cres').hidden=true;restoreChip();msg(mode==='example'?'Works best in a quiet room, 20–50 cm from the mic.':'');render();
+  }
+  setGo();
+}
+
 async function analyze(file){
   if(!file)return;
-  if(raf)stop();
+  if(raf||starting)stopAll();
   const my=++job;
   msg('Reading the recording…');
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return msg('This browser cannot decode audio.',true);
@@ -384,9 +594,9 @@ async function analyze(file){
   const rms=new Float32Array(N);
   for(let i=0;i<N;i++){let s=0;for(let j=0;j<L;j++){const v=x[i*hop+j];s+=v*v}rms[i]=Math.sqrt(s/L)}
   const so=Array.from(rms).sort((p,q)=>p-q),gate=Math.max(0.002,Math.min(so[Math.floor(N*0.05)]*3,so[N-1]*0.1),so[N-1]*0.02);
-  tr=makeTracker();mode='file';
+  tr=makeTracker();mode='file';fileName=file.name;
   const dur=N*hop/s2;
-  $('chip').textContent=file.name;$('chip').hidden=false;$('chip').classList.remove('bad');readout(null,false);$('hz').textContent='Recording';
+  restoreChip();readout(null,false);$('hz').textContent='Recording';
   let i=0;
   const tick=()=>{
     if(my!==job)return;
@@ -404,30 +614,55 @@ function loadSessions(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');
 function storeSessions(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}}
 function listSessions(){
   const saved=loadSessions(),ex=!saved.length;
-  const rows=ex?[{d:'Example · Nov 28',low:48,high:72,up:'E4–F4'},{d:'Example · Dec 1',low:47,high:74,up:'F4'}]:saved.slice().reverse();
+  const rows=ex?[{d:'Example · Nov 28',low:48,high:72,up:'E4–F4'},{d:'Example · Dec 1',kind:'coach',pat:'5-note scale',low:50,high:64,best:64,acc:84}]:saved.slice().reverse();
   const pct=m=>Math.min(100,Math.max(0,(m-36)/48*100));
-  $('list').innerHTML=rows.map(r=>`<div class="row"><div><b>${esc(r.d)}</b><small>${esc(nn(r.low))}–${esc(nn(r.high))}${r.up?' · flips '+esc(r.up):''}</small></div><div class="bar"><i style="left:${pct(r.low).toFixed(1)}%;width:${Math.max(1,pct(r.high)-pct(r.low)).toFixed(1)}%"></i></div>${ex?'<span></span>':`<button class="del" data-id="${esc(r.id)}" aria-label="Delete session ${esc(r.d)}">×</button>`}</div>`).join('')
-    +(ex?'<p class="ex">These two rows are examples. Your saved sessions replace them, and stay in this browser only. Bar spans C2 to C6.</p>':'<p class="ex">Saved in this browser only. Bar spans C2 to C6.</p>');
+  $('list').innerHTML=rows.map(r=>{
+    const sub=r.kind==='coach'?`Coach · ${esc(r.pat)} · ${r.best!=null?'clean to '+esc(nn(r.best)):'no clean rounds'} · ${esc(r.acc)}%`:`${esc(nn(r.low))}–${esc(nn(r.high))}${r.up?' · flips '+esc(r.up):''}`;
+    return `<div class="row"><div><b>${esc(r.d)}</b><small>${sub}</small></div><div class="bar"><i${r.kind==='coach'?' class="c"':''} style="left:${pct(r.low).toFixed(1)}%;width:${Math.max(1,pct(r.high)-pct(r.low)).toFixed(1)}%"></i></div>${ex?'<span></span>':`<button class="del" data-id="${esc(r.id)}" aria-label="Delete session ${esc(r.d)}">×</button>`}</div>`;
+  }).join('')+(ex?'<p class="ex">These two rows are examples. Your saved sessions replace them, and stay in this browser only. Rose bars are free-sing ranges, blue bars are coach sessions; both span C2 to C6.</p>':'<p class="ex">Saved in this browser only. Rose bars are free-sing ranges, blue bars are coach sessions; both span C2 to C6.</p>');
 }
 function save(){
-  if(mode==='example'||tr.low==null)return msg('Sing a few sirens (or analyze a recording) first, then save.',true);
-  const z=zones(tr.breaks),now=new Date();
-  const v=loadSessions();
-  v.push({id:String(now.getTime()),d:now.toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),low:tr.low,high:tr.high,up:z.up?zt(z.up):'',src:mode==='file'?'file':'live'});
+  const now=new Date(),v=loadSessions(),d=now.toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  if(tab==='coach'){
+    if(!co.results.length)return msg('Run the exercise first, then save.',true);
+    const n=co.results.reduce((a,r)=>a+r.n,0),h=co.results.reduce((a,r)=>a+r.hits,0);
+    v.push({id:String(now.getTime()),kind:'coach',d,pat:PATS[co.pi].name,low:co.start,high:co.best!=null?co.best:co.start,best:co.best,acc:n?Math.round(h/n*100):0});
+  }else{
+    if(mode==='example'||tr.low==null)return msg('Sing a few sirens (or analyze a recording) first, then save.',true);
+    const z=zones(tr.breaks);
+    v.push({id:String(now.getTime()),d,low:tr.low,high:tr.high,up:z.up?zt(z.up):'',src:mode==='file'?'file':'live'});
+  }
   if(!storeSessions(v.slice(-50)))return msg('This browser would not let the page save sessions.',true);
   listSessions();msg('Session saved.');
 }
 
-go.addEventListener('click',()=>{raf?stop():start()});
+PATS.forEach((p,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`${p.name} · ${p.sound.replace(/^a /,'')}`;$('pat').appendChild(o)});
+const adj=(k,d)=>{
+  if(co.running)return;
+  co[k]=Math.max(28,Math.min(96,co[k]+d));
+  if(co.start>=co.top){if(k==='start')co.start=co.top-1;else co.top=co.start+1}
+  co.r=null;showCoachVals();restoreChip();drawCoach(null);
+};
+$('sDn').addEventListener('click',()=>adj('start',-1));$('sUp').addEventListener('click',()=>adj('start',1));
+$('tDn').addEventListener('click',()=>adj('top',-1));$('tUp').addEventListener('click',()=>adj('top',1));
+$('pat').addEventListener('change',e=>{co.pi=+e.target.value;co.r=null;showCoachVals();restoreChip();drawCoach(null)});
+$('slow').addEventListener('change',e=>{co.slow=e.target.checked;if(!co.running){co.r=null;drawCoach(null)}});
+$('along').addEventListener('change',e=>{co.along=e.target.checked;if(!co.running){co.r=null;drawCoach(null)}});
+$('mFree').addEventListener('click',()=>{if(tab!=='free')setTab('free')});
+$('mCoach').addEventListener('click',()=>{if(tab!=='coach')setTab('coach')});
+go.addEventListener('click',()=>{if(raf||starting)stopAll();else if(tab==='coach')startCoach();else startFree()});
 document.addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})});
 $('pick').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];analyze(f);e.target.value=''});
 $('save').addEventListener('click',save);
-$('reset').addEventListener('click',()=>{if(raf){tr=makeTracker();tBase=ac.currentTime;lastMap=0;render();msg('Cleared. Keep singing.')}else{job++;loadExample();msg('Works best in a quiet room, 20–50 cm from the mic.')}});
+$('reset').addEventListener('click',()=>{
+  if(tab==='coach'){if(raf||starting)stopAll();co.results=[];co.best=null;co.r=null;renderRounds();restoreChip();drawCoach(null);msg('Cleared. Press Start exercise when ready.');return}
+  if(raf){tr=makeTracker();tBase=ac.currentTime;lastMap=0;render();msg('Cleared. Keep singing.')}else{job++;loadExample();msg('Works best in a quiet room, 20–50 cm from the mic.')}
+});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;storeSessions(loadSessions().filter(s=>s.id!==b.dataset.id));listSessions()});
 const ro1=new ResizeObserver(()=>draw());ro1.observe($('fig'));
 const ro2=new ResizeObserver(()=>drawStrip());ro2.observe($('sfig'));
-loadExample();listSessions();
+loadExample();listSessions();showCoachVals();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{draw();drawStrip()});
 }
 </script>
