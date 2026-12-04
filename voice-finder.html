@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday practice tool, calm and focused
+   IDEA a practice-room piano roll: semitone lanes with your voice drawn as a live ribbon
+   PICTURE the live pitch canvas, large, with flip points marked where the line jumps
+   COLOUR night plum ground, rose for your voice, ice blue for upward flips, lilac for drops
+   TYPE Instrument Serif for the big note and figures, Instrument Sans for everything else
+   LAYOUT laptop: canvas left, note readout right; phone: canvas, readout row, then the map */
+:root{color-scheme:dark;--bg:#1b1222;--panel:#251a2e;--lane:#2b2035;--rule:rgba(255,255,255,.14);--ink:#f7eef6;--mute:#c4b3cc;--voice:#ff6f91;--flip:#8fd3ff;--down:#c9a7ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(38px,5vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:6px 0 0;max-width:48ch}
+.top{padding-bottom:12px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 15px/1 "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{border-color:var(--mute)}
+button:focus-visible{outline:2px solid var(--flip);outline-offset:2px}
+.pri{background:var(--voice);border-color:var(--voice);color:#2a0b16}
+.pri:hover{border-color:var(--ink)}
+.pri.on{background:transparent;color:var(--voice)}
+.main{padding-top:8px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}
+.fig{position:relative;min-height:380px;background:#21182a;border-radius:14px;overflow:hidden}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chip{position:absolute;top:12px;right:12px;max-width:calc(100% - 70px);background:rgba(27,18,34,.88);border:1px solid var(--rule);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.bad{left:12px;right:12px;max-width:none;white-space:normal;border-radius:12px;background:#3a1a2a;border-color:var(--voice);color:#ffd0db;font-size:14px;padding:10px 14px}
+.read{background:var(--panel);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:14px;color:var(--mute)}
+.note{font:400 clamp(64px,8vw,96px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hz{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;min-height:1.55em}
+.meter{position:relative;height:10px;border-radius:5px;background:var(--lane);margin-top:14px}
+.meter .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--mute);transform:translateX(-1px)}
+#needle{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;background:var(--voice);left:50%;transform:translateX(-8px);opacity:.25;transition:left .08s linear}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.msg{font-size:14px;color:var(--mute);margin:auto 0 0;padding-top:12px}
+.msg.err{color:#ffb8c8}
+.map .wrap{display:grid;gap:14px}
+.mapHead p{margin:0;color:var(--mute);max-width:70ch}
+.strip{min-height:160px;background:transparent;border-radius:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--mute)}
+.legend i{font-style:normal;margin-right:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px}
+.fact{background:var(--panel);border-radius:12px;padding:14px 16px}
+.fact b{display:block;font:400 36px/1.1 "Instrument Serif",Georgia,serif;font-weight:400;white-space:nowrap}
+.fact span{font-size:14px;color:var(--mute)}
+.two .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;border-top:1px solid var(--rule);padding-top:28px}
+ol{margin:0;padding-left:1.25em}
+li{margin-bottom:8px;max-width:62ch}
+.note2{color:var(--mute);font-size:14px;max-width:62ch}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 44px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.row b{font-weight:500;display:block;white-space:nowrap}
+.row small{color:var(--mute);font-size:13px;display:block}
+.bar{position:relative;height:8px;background:var(--lane);border-radius:4px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--voice);border-radius:4px}
+.del{min-height:44px;width:44px;padding:0;font-size:20px;color:var(--mute)}
+.ex{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}.read{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:16px}.read .lbl{display:none}.note{font-size:60px}.meter,.scale,.msg{flex:1 1 100%}.two .wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
+.fig.strip{min-height:160px}
+@media(prefers-reduced-motion:reduce){#needle{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div><h1>Voice Finder</h1><p class="sub">Sing and watch your pitch as a line. Slow sirens show exactly where your voice flips.</p></div>
+  <div class="ctrl">
+    <button id="go" class="pri">Start listening</button>
+    <button id="pick">Analyze a recording</button>
+    <button id="save">Save session</button>
+    <button id="reset">Reset</button>
+    <input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav" hidden>
+  </div>
+</div></header>
+
+<main class="band main"><div class="wrap stage">
+  <div class="fig" id="fig"><canvas id="cv" aria-label="Pitch line on a piano-roll grid"></canvas><span class="chip" id="chip">Example siren · press Start to see your voice</span></div>
+  <aside class="read" aria-live="polite">
+    <span class="lbl">You're singing</span>
+    <div class="note" id="note">–</div>
+    <div class="hz" id="hz">Press Start and sing</div>
+    <div class="meter" aria-hidden="true"><span class="mid"></span><span id="needle"></span></div>
+    <div class="scale" aria-hidden="true"><span>flat</span><span>in tune</span><span>sharp</span></div>
+    <p class="msg" id="msg">Works best in a quiet room, 20–50 cm from the mic.</p>
+  </aside>
+</div></main>
+
+<section class="band map"><div class="wrap">
+  <div class="mapHead"><h2>Your range and flip points</h2><p id="sum"></p></div>
+  <div class="fig strip" id="sfig"><svg id="sv" role="img" aria-label="Keyboard strip showing your range and where your voice flipped"></svg></div>
+  <div class="legend"><span><i style="color:var(--voice)">■</i>notes you held</span><span><i style="color:var(--flip)">▲</i>flipped going up</span><span><i style="color:var(--down)">▼</i>dropped back coming down</span></div>
+  <div class="facts">
+    <div class="fact"><b id="fLow">–</b><span>lowest steady note</span></div>
+    <div class="fact"><b id="fHigh">–</b><span>highest steady note</span></div>
+    <div class="fact"><b id="fSpan">–</b><span id="fSpanS">range</span></div>
+    <div class="fact"><b id="fZone">–</b><span id="fZoneS">where it flips going up</span></div>
+  </div>
+</div></section>
+
+<section class="band two"><div class="wrap">
+  <div>
+    <h2>How to use it</h2>
+    <ol>
+      <li>Press Start listening and allow the microphone.</li>
+      <li>Siren slowly on “oo”, “ng” or a lip trill, from a comfortable low note up to the top and back down. Do three to five in a row.</li>
+      <li>Watch the line. A smooth curve means you carried through; a sudden step is a flip, marked blue going up and lilac coming down.</li>
+      <li>Press Save session to keep your range and flip zone, and compare over the weeks as the steps shrink.</li>
+    </ol>
+    <p class="note2">No microphone available? Record a siren with your phone's voice recorder and use Analyze a recording. This tool measures pitch only; it can't tell whether you're straining, so let your throat be the judge.</p>
+  </div>
+  <div>
+    <h2>Saved sessions</h2>
+    <div id="list"></div>
+  </div>
+</div></section>
+
+<script>
+{
+// CORE-START
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const BLACK=[1,3,6,8,10];
+function nn(m){const r=Math.round(m);return NAMES[((r%12)+12)%12]+(Math.floor(r/12)-1)}
+function decim(a,f){if(f<=1)return a;const n=Math.floor(a.length/f),o=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let k=0;k<f;k++)s+=a[i*f+k];o[i]=s/f}return o}
+function yin(x,sr,fmin,fmax,thr){
+  const tauMax=Math.min(Math.floor(sr/fmin),Math.floor(x.length/2)),tauMin=Math.max(2,Math.floor(sr/fmax)),W=x.length-tauMax;
+  const d=new Float32Array(tauMax+2),c=new Float32Array(tauMax+2);
+  for(let tau=1;tau<=tauMax;tau++){let s=0;for(let j=0;j<W;j++){const v=x[j]-x[j+tau];s+=v*v}d[tau]=s}
+  let run=0;c[0]=1;
+  for(let tau=1;tau<=tauMax;tau++){run+=d[tau];c[tau]=run>0?d[tau]*tau/run:1}
+  let tau=-1;
+  for(let t=tauMin;t<tauMax;t++){if(c[t]<thr){while(t+1<tauMax&&c[t+1]<c[t])t++;tau=t;break}}
+  if(tau<0)return null;
+  let b=tau;const a0=c[tau-1],a1=c[tau],a2=c[tau+1],den=a0+a2-2*a1;
+  if(den>0)b=tau+(a0-a2)/(2*den);
+  return {f:sr/b,p:a1};
+}
+function makeTracker(){
+  const T={low:null,high:null,breaks:[],pts:[]};
+  let raw=[],hist=[],gap=null,lastM=null,lastT=-9,runStart=0,pend=null,lastBreak=-9;
+  const add=(t,from,to,kind)=>{const a=Math.abs(to-from);if(a<2||a>10||t-lastBreak<0.25)return;lastBreak=t;T.breaks.push({t,from,to,kind})};
+  T.push=(t,m)=>{
+    if(m==null||!isFinite(m)){
+      if(hist.length){lastM=hist[hist.length-1].m;lastT=hist[hist.length-1].t}
+      if(pend&&t-pend.tl>=0.06)add(pend.t,pend.from,pend.to,'jump');
+      raw=[];hist=[];pend=null;gap=null;T.pts.push({t,m:null});return null;
+    }
+    if(!raw.length){gap=(lastM!=null&&t-lastT<0.15)?{from:lastM,t}:null;runStart=t}
+    raw.push(m);if(raw.length>5)raw.shift();
+    const sm=[...raw].sort((a,b)=>a-b)[raw.length>>1];
+    hist.push({t,m:sm});if(hist.length>80)hist.shift();
+    T.pts.push({t,m:sm});
+    if(gap&&raw.length===5){add(gap.t,gap.from,sm,'gap');gap=null}
+    if(pend){
+      const dir=Math.sign(pend.to-pend.from);
+      if((sm-pend.to)*dir>0.3&&t-pend.tl<0.05){pend.to=sm;pend.tl=t}
+      else if(Math.abs(sm-pend.to)>1.2)pend=null;
+      else if(t-pend.tl>=0.06){add(pend.t,pend.from,pend.to,'jump');pend=null}
+    }else if(t-runStart>=0.1){
+      let j=hist.length-2;while(j>0&&t-hist[j].t<0.03)j--;
+      const p=hist[j];
+      if(p&&p.t-runStart>=0.04&&t-p.t<=0.05&&Math.abs(sm-p.m)>=2)pend={t,tl:t,from:p.m,to:sm};
+    }
+    if(t-runStart>=0.12){
+      let k=hist.length-1,mn=sm,mx=sm,s=0,n=0;
+      while(k>=0&&t-hist[k].t<=0.08){const v=hist[k].m;if(v<mn)mn=v;if(v>mx)mx=v;s+=v;n++;k--}
+      if(k>=0&&n>=3&&mx-mn<=1){const v=s/n;if(T.low==null||v<T.low)T.low=v;if(T.high==null||v>T.high)T.high=v}
+    }
+    return sm;
+  };
+  return T;
+}
+function zones(br){
+  const z=a=>{if(!a.length)return null;const v=a.map(b=>Math.round(b.from)).sort((p,q)=>p-q),c={};let mode=v[0],best=0;
+    for(const n of v){c[n]=(c[n]||0)+1;if(c[n]>best){best=c[n];mode=n}}
+    return {n:a.length,lo:v[Math.floor((v.length-1)*0.2)],hi:v[Math.ceil((v.length-1)*0.8)],mode}};
+  return {up:z(br.filter(b=>b.to>b.from)),dn:z(br.filter(b=>b.to<b.from))};
+}
+function zt(z){return !z?'':(z.lo===z.hi?nn(z.lo):nn(z.lo)+'–'+nn(z.hi))}
+function exampleMidi(t){
+  const e=(a,b,u)=>a+(b-a)*(u*u*(3-2*u));
+  if(t<0.3||t>7.7)return null;
+  if(t<3.1)return e(48,64.6,(t-0.3)/2.8);
+  if(t<4.3)return e(68.8,74,(t-3.1)/1.2);
+  if(t<4.6)return 74;
+  if(t<6.1)return e(74,66.2,(t-4.6)/1.5);
+  return e(61.6,49,(t-6.1)/1.6);
+}
+// CORE-END
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),sv=$('sv'),go=$('go');
+const C={lane:'#2b2035',lane2:'#21182a',key:'#3a2d45',c:'rgba(255,255,255,.22)',grid:'rgba(255,255,255,.06)',mute:'#c4b3cc',ink:'#f7eef6',voice:'#ff6f91',flip:'#8fd3ff',down:'#c9a7ff'};
+const KEY='voiceFinder.sessions';
+const NOMIC='The microphone is blocked here. Inside Claude the page cannot use it: download the file and open it in Chrome, Edge or Firefox. Analyze a recording still works here.';
+let tr=makeTracker(),mode='example',view={t0:0,t1:8,lo:44,hi:78},ac=null,an=null,stream=null,buf=null,fac=1,sr2=16000,tBase=0,noise=0.002,raf=0,lastMap=0,job=0,starting=false,woke=false;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=(t,bad)=>{const m=$('msg');m.textContent=t;m.classList.toggle('err',!!bad)};
+function fit2(a,b){let lo=a-3,hi=b+3;if(hi-lo<20){const c=(lo+hi)/2;lo=c-10;hi=c+10}return {lo:Math.max(24,lo),hi:Math.min(100,hi)}}
+function fitPts(pts){const ms=pts.filter(p=>p.m!=null).map(p=>p.m);if(!ms.length)return {lo:44,hi:78};let a=Infinity,b=-Infinity;for(const v of ms){if(v<a)a=v;if(v>b)b=v}return fit2(a,b)}
+function niceStep(v){for(const s of [0.5,1,2,5,10,15,30,60,120])if(s>=v)return s;return 300}
+function fmtDur(s){return s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+Math.round(s%60)+' s'}
+
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+  const L=46,R=10,T=10,B=26,ph=H-T-B,pw=W-L-R,{t0,t1,lo,hi}=view,rh=ph/(hi-lo);
+  const y=m=>T+(hi-m)/(hi-lo)*ph,x=t=>L+(t-t0)/(t1-t0)*pw;
+  ctx.save();ctx.beginPath();ctx.rect(L,T,pw,ph);ctx.clip();
+  for(let n=Math.floor(lo)-1;n<=Math.ceil(hi)+1;n++){
+    const k=((n%12)+12)%12;ctx.fillStyle=BLACK.includes(k)?C.lane2:C.lane;ctx.fillRect(L,y(n+0.5),pw,rh+0.5);
+    if(k===0){ctx.fillStyle=C.c;ctx.fillRect(L,y(n-0.5)-1,pw,1)}
+  }
+  const step=niceStep((t1-t0)/8),live=mode==='live'||mode==='paused',ticks=[];
+  if(live){for(let k=0;k<=8;k++)ticks.push([t1-k,k===0?'now':'−'+k+' s'])}
+  else{for(let s=Math.ceil(t0/step)*step;s<=t1+1e-6;s+=step)ticks.push([s,(Math.round(s*10)/10)+' s'])}
+  ctx.fillStyle=C.grid;for(const [s] of ticks)ctx.fillRect(Math.round(x(s))-1,T,1,ph);
+  for(const b of tr.breaks){
+    if(b.t<t0-0.2||b.t>t1)continue;
+    const bx=x(b.t),col=b.to>b.from?C.flip:C.down,fy=y(b.from);
+    ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(bx,fy);ctx.lineTo(bx,y(b.to));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(bx,fy-7);ctx.lineTo(bx+7,fy);ctx.lineTo(bx,fy+7);ctx.lineTo(bx-7,fy);ctx.closePath();ctx.fill();
+  }
+  ctx.strokeStyle=C.voice;ctx.lineWidth=3;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+  let on=false;
+  for(const p of tr.pts){if(p.t<t0-0.1)continue;if(p.m==null){on=false;continue}const px=x(p.t),py=y(p.m);if(on)ctx.lineTo(px,py);else{ctx.moveTo(px,py);on=true}}
+  ctx.stroke();
+  if(mode==='live'){const p=tr.pts[tr.pts.length-1];if(p&&p.m!=null){ctx.fillStyle=C.voice;ctx.beginPath();ctx.arc(x(p.t),y(p.m),6,0,7);ctx.fill()}}
+  ctx.restore();
+  ctx.font='12px "Instrument Sans", system-ui, sans-serif';ctx.textBaseline='middle';ctx.textAlign='right';
+  for(let n=Math.ceil(lo);n<=Math.floor(hi);n++){const k=((n%12)+12)%12;if(k===0||(rh>=14&&!BLACK.includes(k))){ctx.fillStyle=k===0?C.ink:C.mute;ctx.fillText(nn(n),L-8,y(n))}}
+  ctx.textAlign='center';ctx.fillStyle=C.mute;
+  const every=pw/ticks.length<44?2:1;
+  ticks.forEach(([s,l],i)=>{if(i%every)return;const tx=Math.min(W-18,Math.max(L+14,x(s)));ctx.fillText(l,tx,H-12)});
+}
+
+function drawStrip(){
+  const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  let lo=36,hi=84;if(tr.low!=null){lo=Math.min(lo,Math.floor(tr.low)-2);hi=Math.max(hi,Math.ceil(tr.high)+2)}
+  const pad=4,cw=(W-2*pad)/(hi-lo+1),cx=m=>pad+(m-lo+0.5)*cw,ky=H-50;
+  let s='';
+  for(let m=lo;m<=hi;m++){
+    const k=((m%12)+12)%12;
+    s+=`<rect x="${(pad+(m-lo)*cw+0.5).toFixed(1)}" y="${ky}" width="${Math.max(1,cw-1).toFixed(1)}" height="30" rx="2" fill="${BLACK.includes(k)?C.lane2:C.key}"/>`;
+    if(k===0)s+=`<text x="${Math.min(W-14,Math.max(14,cx(m))).toFixed(1)}" y="${H-6}" text-anchor="middle" fill="${C.mute}" font-size="12">${nn(m)}</text>`;
+  }
+  if(tr.low!=null){const a=cx(tr.low)-cw/2,b=cx(tr.high)+cw/2;s+=`<rect x="${a.toFixed(1)}" y="${ky-26}" width="${Math.max(4,b-a).toFixed(1)}" height="14" rx="7" fill="${C.voice}"/>`}
+  const g={};for(const b of tr.breaks){const k=(b.to>b.from?'u':'d')+Math.round(b.from);g[k]=(g[k]||0)+1}
+  for(const k in g){
+    const up=k[0]==='u',m=+k.slice(1),x=cx(m),cy=up?28:56,c=up?C.flip:C.down;
+    s+=up?`<path d="M${x-6} ${cy+5}L${x} ${cy-6}L${x+6} ${cy+5}Z" fill="${c}"/>`:`<path d="M${x-6} ${cy-5}L${x} ${cy+6}L${x+6} ${cy-5}Z" fill="${c}"/>`;
+    if(g[k]>1)s+=`<text x="${x}" y="${up?cy-11:cy+19}" text-anchor="middle" fill="${c}" font-size="12">${g[k]}</text>`;
+  }
+  sv.innerHTML=s;
+}
+
+function facts(){
+  const z=zones(tr.breaks),has=tr.low!=null;
+  $('fLow').textContent=has?nn(tr.low):'–';
+  $('fHigh').textContent=has?nn(tr.high):'–';
+  if(has){const st=Math.round(tr.high)-Math.round(tr.low),o=Math.floor(st/12),r=st%12;$('fSpan').textContent=st>=12?o+' oct'+(r?' + '+r:''):st+' st';$('fSpanS').textContent=st+' semitones of range'}
+  else{$('fSpan').textContent='–';$('fSpanS').textContent='range'}
+  $('fZone').textContent=z.up?zt(z.up):'–';
+  $('fZoneS').textContent=z.up?`${z.up.n} flip${z.up.n>1?'s':''} going up`+(z.dn?` · drops around ${zt(z.dn)}`:''):'where it flips going up';
+  let t;
+  if(mode==='example')t='This is example data from one siren. Your own range and flips replace it as you sing.';
+  else if(!has)t='Nothing measured yet. Sing a few slow sirens and your range fills in here.';
+  else if(!z.up&&!z.dn)t='No flips detected so far. Either you carried smoothly through, or you haven\'t reached your break yet: siren slowly through the middle of your range.';
+  else t=(z.up?`Going up, your voice flipped ${z.up.n} time${z.up.n>1?'s':''}, most often from ${nn(z.up.mode)}. `:'')+(z.dn?`Coming down, it dropped back ${z.dn.n} time${z.dn.n>1?'s':''}, most often from ${nn(z.dn.mode)}. `:'')+'That zone is your passaggio: practise there lightly and slowly.';
+  $('sum').textContent=t;
+}
+
+function readout(m,heard){
+  const n=$('note'),h=$('hz'),nd=$('needle');
+  if(m==null){n.textContent='–';h.textContent=heard?'Sound, but no clear pitch':'Listening…';nd.style.opacity=.25;nd.style.left='50%';return}
+  const c=Math.round((m-Math.round(m))*100);
+  n.textContent=nn(m);
+  h.textContent=`${(440*2**((m-69)/12)).toFixed(1)} Hz · ${c===0?'in tune':Math.abs(c)+' cents '+(c>0?'sharp':'flat')}`;
+  nd.style.opacity=1;nd.style.left=(50+c)+'%';
+}
+
+function render(){draw();drawStrip();facts()}
+
+function loadExample(){
+  tr=makeTracker();
+  for(let i=0;i<=800;i++){const t=i/100,m=exampleMidi(t);tr.push(t,m==null?null:m+0.06*Math.sin(t*31))}
+  mode='example';view={t0:0,t1:8,...fitPts(tr.pts)};
+  $('chip').textContent='Example siren · press Start to see your voice';$('chip').hidden=false;$('chip').classList.remove('bad');
+  readout(null,false);$('hz').textContent='Press Start and sing';render();
+}
+
+function status(t,bad){msg(t,bad);const c=$('chip');c.textContent=t;c.hidden=false;c.classList.toggle('bad',!!bad)}
+function clearStatus(){const c=$('chip');c.hidden=true;c.classList.remove('bad')}
+function start(){
+  if(starting)return;
+  job++;
+  const md=navigator.mediaDevices,framed=window.self!==window.top;
+  if(!md||!md.getUserMedia)return status(framed?NOMIC:'This browser is hiding the microphone from this page. Open the downloaded file directly in Chrome, Edge or Firefox.',true);
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return status('This browser has no Web Audio support, so it cannot listen.',true);
+  try{ac=new AC();const p=ac.resume&&ac.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){ac=null;return status('Audio could not start: '+e.message,true)}
+  starting=true;go.textContent='Starting…';
+  status('Asking for the microphone… allow it in the browser prompt.');
+  const slow=setTimeout(()=>{if(starting)status('Still waiting for microphone permission. Look for a prompt near the address bar, or allow the microphone in the browser\'s site settings.',true)},6000);
+  md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(s=>{
+    clearTimeout(slow);starting=false;
+    if(!ac){s.getTracks().forEach(k=>k.stop());go.textContent='Start listening';return}
+    stream=s;
+    try{const src=ac.createMediaStreamSource(s);an=ac.createAnalyser();an.fftSize=2048;src.connect(an)}
+    catch(e){stop();return status('Audio could not start: '+e.message,true)}
+    if(ac.state==='suspended')ac.resume().catch(()=>{});
+    buf=new Float32Array(an.fftSize);fac=Math.max(1,Math.round(ac.sampleRate/16000));sr2=ac.sampleRate/fac;
+    tr=makeTracker();mode='live';tBase=ac.currentTime;noise=0.002;lastMap=0;woke=false;
+    clearStatus();go.textContent='Stop';go.classList.add('on');
+    msg('Listening. Try a slow siren on “oo” from low to high and back.');
+    render();raf=requestAnimationFrame(loop);
+  },e=>{
+    clearTimeout(slow);starting=false;
+    if(ac&&ac.close)ac.close();ac=null;go.textContent='Start listening';
+    const n=(e&&e.name)||'Error',local=!/^https?:$/.test(location.protocol),phone=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    status(n==='NotAllowedError'||n==='SecurityError'?(framed?NOMIC:local&&phone?'Phone browsers won\'t give a downloaded file the microphone. Live mode works on a computer, or when this page is opened from a web address. Analyze a recording works here.':'Microphone permission was refused. Allow the microphone for this page in the browser\'s site settings, then press Start again.')
+      :n==='NotFoundError'?'No microphone was found. Plug one in or check your sound settings.'
+      :n==='NotReadableError'?'The microphone is busy in another app. Close it there and try again.'
+      :'The microphone could not be opened ('+n+').',true);
+  });
+}
+function stop(){
+  starting=false;
+  cancelAnimationFrame(raf);raf=0;
+  if(stream)stream.getTracks().forEach(k=>k.stop());stream=null;
+  if(ac&&ac.close)ac.close();ac=null;
+  if(mode==='live'){mode='paused';msg('Stopped. Save the session, or press Start to keep going.')}
+  go.textContent='Start listening';go.classList.remove('on');render();
+}
+function loop(){
+  raf=requestAnimationFrame(loop);
+  if(ac.state!=='running'){if(!woke){woke=true;status('The browser paused audio. Click or tap anywhere on the page to wake it.',true)}return}
+  if(woke){woke=false;clearStatus()}
+  an.getFloatTimeDomainData(buf);
+  const x=decim(buf,fac);let s=0;for(let i=0;i<x.length;i++)s+=x[i]*x[i];
+  const rms=Math.sqrt(s/x.length);noise=rms<noise?rms:Math.min(1,noise*1.0005);
+  const gate=Math.max(0.003,noise*4),t=ac.currentTime-tBase;
+  let m=null;
+  if(rms>gate){const r=yin(x,sr2,62,1400,0.15);if(r)m=69+12*Math.log2(r.f/440)}
+  tr.push(t,m);
+  while(tr.pts.length&&tr.pts[0].t<t-12)tr.pts.shift();
+  const last=tr.pts[tr.pts.length-1];readout(last&&last.m!=null?last.m:null,rms>gate);
+  view.t1=Math.max(8,t);view.t0=view.t1-8;
+  let a=Infinity,b=-Infinity;for(const p of tr.pts)if(p.m!=null&&p.t>=view.t0){if(p.m<a)a=p.m;if(p.m>b)b=p.m}
+  if(a<=b){const f=fit2(a,b);view.lo+=(f.lo-view.lo)*0.08;view.hi+=(f.hi-view.hi)*0.08}
+  draw();
+  if(t-lastMap>0.3){lastMap=t;drawStrip();facts()}
+}
+
+async function analyze(file){
+  if(!file)return;
+  if(raf)stop();
+  const my=++job;
+  msg('Reading the recording…');
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return msg('This browser cannot decode audio.',true);
+  let b;
+  try{const ab=await file.arrayBuffer(),c=new AC();try{b=await c.decodeAudioData(ab)}finally{if(c.close)c.close()}}
+  catch(e){return msg('That file could not be read. Try an .m4a, .mp3 or .wav recording.',true)}
+  if(my!==job)return;
+  const sr=b.sampleRate,max=Math.min(b.length,sr*300),mono=new Float32Array(max),nc=b.numberOfChannels;
+  for(let ch=0;ch<nc;ch++){const d=b.getChannelData(ch);for(let i=0;i<max;i++)mono[i]+=d[i]/nc}
+  const f=Math.max(1,Math.round(sr/16000)),x=decim(mono,f),s2=sr/f,L=Math.round(s2*0.043),hop=Math.round(s2*0.01);
+  const N=Math.max(0,Math.floor((x.length-L)/hop)+1);
+  if(!N)return msg('That recording is too short.',true);
+  const rms=new Float32Array(N);
+  for(let i=0;i<N;i++){let s=0;for(let j=0;j<L;j++){const v=x[i*hop+j];s+=v*v}rms[i]=Math.sqrt(s/L)}
+  const so=Array.from(rms).sort((p,q)=>p-q),gate=Math.max(0.002,Math.min(so[Math.floor(N*0.05)]*3,so[N-1]*0.1),so[N-1]*0.02);
+  tr=makeTracker();mode='file';
+  const dur=N*hop/s2;
+  $('chip').textContent=file.name;$('chip').hidden=false;$('chip').classList.remove('bad');readout(null,false);$('hz').textContent='Recording';
+  let i=0;
+  const tick=()=>{
+    if(my!==job)return;
+    const end=Math.min(N,i+400);
+    for(;i<end;i++){let m=null;if(rms[i]>gate){const r=yin(x.subarray(i*hop,i*hop+L),s2,62,1400,0.15);if(r)m=69+12*Math.log2(r.f/440)}tr.push((i*hop+L/2)/s2,m)}
+    if(i<N){msg(`Analyzing… ${Math.round(i/N*100)}%`);setTimeout(tick,0);return}
+    tr.push(dur+0.05,null);
+    view={t0:0,t1:Math.max(1,dur),...fitPts(tr.pts)};render();
+    msg(`Analyzed ${fmtDur(dur)}${b.length>max?' (the first 5 minutes)':''}. Save it if you'd like to keep it.`);
+  };
+  tick();
+}
+
+function loadSessions(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+function storeSessions(v){try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){return false}}
+function listSessions(){
+  const saved=loadSessions(),ex=!saved.length;
+  const rows=ex?[{d:'Example · Nov 28',low:48,high:72,up:'E4–F4'},{d:'Example · Dec 1',low:47,high:74,up:'F4'}]:saved.slice().reverse();
+  const pct=m=>Math.min(100,Math.max(0,(m-36)/48*100));
+  $('list').innerHTML=rows.map(r=>`<div class="row"><div><b>${esc(r.d)}</b><small>${esc(nn(r.low))}–${esc(nn(r.high))}${r.up?' · flips '+esc(r.up):''}</small></div><div class="bar"><i style="left:${pct(r.low).toFixed(1)}%;width:${Math.max(1,pct(r.high)-pct(r.low)).toFixed(1)}%"></i></div>${ex?'<span></span>':`<button class="del" data-id="${esc(r.id)}" aria-label="Delete session ${esc(r.d)}">×</button>`}</div>`).join('')
+    +(ex?'<p class="ex">These two rows are examples. Your saved sessions replace them, and stay in this browser only. Bar spans C2 to C6.</p>':'<p class="ex">Saved in this browser only. Bar spans C2 to C6.</p>');
+}
+function save(){
+  if(mode==='example'||tr.low==null)return msg('Sing a few sirens (or analyze a recording) first, then save.',true);
+  const z=zones(tr.breaks),now=new Date();
+  const v=loadSessions();
+  v.push({id:String(now.getTime()),d:now.toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),low:tr.low,high:tr.high,up:z.up?zt(z.up):'',src:mode==='file'?'file':'live'});
+  if(!storeSessions(v.slice(-50)))return msg('This browser would not let the page save sessions.',true);
+  listSessions();msg('Session saved.');
+}
+
+go.addEventListener('click',()=>{raf?stop():start()});
+document.addEventListener('pointerdown',()=>{if(ac&&ac.state==='suspended')ac.resume().catch(()=>{})});
+$('pick').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];analyze(f);e.target.value=''});
+$('save').addEventListener('click',save);
+$('reset').addEventListener('click',()=>{if(raf){tr=makeTracker();tBase=ac.currentTime;lastMap=0;render();msg('Cleared. Keep singing.')}else{job++;loadExample();msg('Works best in a quiet room, 20–50 cm from the mic.')}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;storeSessions(loadSessions().filter(s=>s.id!==b.dataset.id));listSessions()});
+const ro1=new ResizeObserver(()=>draw());ro1.observe($('fig'));
+const ro2=new ResizeObserver(()=>drawStrip());ro2.observe($('sfig'));
+loadExample();listSessions();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{draw();drawStrip()});
+}
+</script>
+</body>
+</html>
